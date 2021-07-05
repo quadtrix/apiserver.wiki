@@ -5,7 +5,8 @@ type [APIHandler](#apihandler)
 type [APIHeader](#apiheader)  
 type [APIHeaders](#apiheaders)  
 type [APIResponse](#apiresponse)  
-type [APIResponseType](#apiresponsetype)  
+type [APIResponseType](#apiresponsetype)   
+type [APIServer](#apiserver)  
 type [APIState](#apistate)  
 type [Request](#request)  
 type [ServerType](#servertype)  
@@ -18,6 +19,7 @@ const [ServerType](#servertype-1)
 func [New(ServerType) *APIServer](#new)  
 func [AddCA(file) error](#addca)  
 func [SetServerType(ServerType) error](#setservertype)  
+func [GetServerType() ServerType](#getservertype)
 func [Listen(APIHandler) error](#listen)  
 
 ***
@@ -58,7 +60,48 @@ A list of [APIHeader](#apiheader) structs
 The APIResponse struct is used to provide a response to send back to the client. When the [ServerType](#servertype) is either `ST_TCP` or `ST_TCPS`, only the value in `RawData` is used as the response data. Make sure to set the `ResponseType` to `ART_TCP`. When using the [ServerType](#servertype) `ST_HTTP` or `ST_HTTPS`, the `ResponseType` should be `ART_HTTP`. The fields `State`, `Headers`, `ContentType` and `Body` will then be used to build the response.
 
 ### APIResponseType
+    type APIResponseType int
 
+See [APIResponseType constants](#apiresponsetype-1) for the values of this type
+
+### APIServer
+    type APIServer struct {
+        startTime        time.Time
+        stype            ServerType
+        running          bool
+        locked           bool
+        listener         net.Listener
+        ListenIP         string
+        ListenPort       int
+        SSL              bool
+        SSLCertFile      string
+        SSLKeyFile       string
+        ClientCertPolicy tls.ClientAuthType
+        certpool         *x509.CertPool
+    }
+
+This is the main server struct. It contains a number of unexported variables, some of which are only used internally, others can be set and read using the appropriate Set and Get methods. Create a new `APIServer` by calling the [New](#new) function.
+
+  
+### APIState
+    type APIState int
+
+`APIState` is used to report the status of an API call to the client. See [APIState constants](#apistate-1) for the values of this type.
+
+### Request
+    type Request struct {
+        RequestURI  string
+        Headers     APIHeaders
+        RequestBody []byte
+        RawRequest  []byte
+    }
+
+This struct represents an API request. Depending on the [ServerType](#servertype) either the entire struct is filled (`ST_HTTP` or `ST_HTTPS`) or only the `RawRequest` property (`ST_TCP` or `ST_TCPS`). Your handler should respect the server type and not assume a property of this struct has a value.
+
+### ServerType
+    type ServerType int
+
+This determines the type of server being run. See [ServerType constants](#servertype-1) for the values of this type.
 
 ## Constants
 ### APIContentType
