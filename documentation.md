@@ -1,4 +1,5 @@
 # Documentation
+This documentation is based on release v0.1.1-alpha.2
 
 type [APIContentType](#apicontenttype)  
 type [APIContext](#apicontext)   
@@ -18,9 +19,9 @@ const [APIState](#apistate-1)
 const [ServerType](#servertype-1)  
 
 func [New(ServerType) *APIServer](#new)  
-func [(ah APIHeaders) Add(key string, value string)](#apiheadersadd)   
-func [(ah APIHeaders) Bytes() []byte](#apiheadersbytes)
-func [(ah APIHeaders) RemoveHeader(key string) error](#apiheadersremoveheader)   
+func [(ah APIHeaders) Add(key string, value string) APIHeaders](#apiheadersadd)   
+func [(ah APIHeaders) Bytes() []byte](#apiheadersbytes)   
+func [(ah APIHeaders) RemoveHeader(key string) (APIHeaders, error)](#apiheadersremoveheader)   
 func [(ah APIHeaders) RemoveValue(key string, value string) error](#apiheadersremovevalue)   
 func [(as APIServer) AddCA(file) error](#addca)  
 func [(as APIServer) GetServerType() ServerType](#getservertype)   
@@ -162,16 +163,23 @@ Returns a new [APIServer](#apiserver) with the following default properties:
 The CA pool is also pre-loaded with the CA's registered in the system.
 
 ### APIHeaders.Add
-    func (ah APIHeaders) Add(key string, value string)
-Adds a key: value pair to the [APIHeaders](#apiheaders). If `key` is already present in [APIHeaders](#apiheaders), `value` gets added to the `Values` property.
+    func (ah APIHeaders) Add(key string, value string) APIHeaders
+Adds a key: value pair to the [APIHeaders](#apiheaders). If `key` is already present in [APIHeaders](#apiheaders), `value` gets added to the `Values` property. Always assign the result of this call back to `APIHeaders`:
+
+    as.Headers = as.Headers.Add(key, value)
 
 ### APIHeaders.Bytes
     func (ah APIHeaders) Bytes() []byte
 Returns a byte array representing the API headers.
 
 ### APIHeaders.RemoveHeader
-    func (ah APIHeaders) RemoveHeader(key string) error
-Removes a header from [APIHeaders](#apiheaders), including all values. If the `key` doesn't exist in [APIHeaders](#apiheaders) an error is returned.
+    func (ah APIHeaders) RemoveHeader(key string) (APIHeaders, error)
+Removes a header from [APIHeaders](#apiheaders), including all values. If the `key` doesn't exist in [APIHeaders](#apiheaders) an error is returned. Assign the result of this call to `APIHeaders` if error is nil:
+
+    tmpheaders, err := as.Headers.RemoveHeader(key)
+    if err != nil {
+        as.Headers = tmpheaders
+    }
 
 ### APIHeaders.RemoveValue
     func (ah APIHeaders) RemoveValue(key string, value string) error
