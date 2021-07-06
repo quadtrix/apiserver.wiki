@@ -26,8 +26,10 @@ func [(as APIServer) AddCA(file) error](#addca)
 func [(as APIServer) GetServerType() ServerType](#getservertype)   
 func [(as APIServer) Listen(APIHandler) error](#listen)   
 func [(as APIServer) RegisterContext(context string, handler APIHandler) error](#apiserverregistercontext)   
-func [(as APIServer) SetServerType(ServerType) error](#setservertype)  
+func [(as APIServer) SetServerType(ServerType) error](#setservertype)   
 
+Example: [Simple TCP server](#simple-tcp-server)   
+Example: [HTTPS server with extra CA and multiple handlers](#https-server-with-extra-ca-and-multiple-handlers)
 ***
 ## Types
 ### APIContentType
